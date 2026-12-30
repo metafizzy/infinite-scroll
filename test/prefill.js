@@ -60,6 +60,27 @@ test( 'prefill', withPage, async( t, page ) => {
   assertions.forEach( ({ method, args }) => t[ method ]( ...args ) );
 } );
 
+test( 'prefill skips a hidden container', withPage, async( t, page ) => {
+  let requests = await page.evaluate( function() {
+    let container = document.querySelector('.container--prefill-window');
+    container.style.display = 'none';
+    let count = 0;
+    new InfiniteScroll( container, {
+      path: function() {
+        return this.loadCount ? false : 'page/fill.html';
+      },
+      append: '.post',
+      prefill: true,
+      onInit: function() {
+        this.on( 'request', () => count++ );
+      },
+    } );
+    return count;
+  } );
+
+  t.is( requests, 0 );
+} );
+
 test( 'prefill with elementScroll', withPage, async( t, page ) => {
 
   let assertions = await page.evaluate( function() {

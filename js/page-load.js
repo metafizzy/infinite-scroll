@@ -246,7 +246,8 @@ InfiniteScroll.create.prefill = function() {
 
 proto.prefill = function() {
   let distance = this.getPrefillDistance();
-  this.isPrefilling = distance >= 0;
+  // A hidden container cannot grow, but an empty visible one can start at zero height.
+  this.isPrefilling = distance >= 0 && this.element.getClientRects().length > 0;
   if ( this.isPrefilling ) {
     this.log('prefill');
     this.loadNextPage();
